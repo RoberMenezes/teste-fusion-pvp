@@ -80,7 +80,7 @@ function mapa(f) {
 }
 $('#bFase').onclick = () => { Som.ligar(); Som.toca('ok'); $('#mapa').hidden = true; carregaFase(J.faseP); };
 // ----- fase -----
-function espera(fn) { $('#carga').hidden = false; requestAnimationFrame(() => setTimeout(async () => { await Promise.race([carregaTarde3d(), new Promise(r => setTimeout(r, 15000))]); aliviaTex3d(); try { fn(); aqueceFormas3d(G.pvp ? G.pvp.ids : J.dlc === true ? [...J.eq, 'light'] : J.eq); ensaiaFase(); } finally { $('#carga').hidden = true; } }, 40)); } // vilões que ainda estiverem chegando seguram a tela de carga
+function espera(fn) { $('#carga').hidden = false; (document.hidden ? f => setTimeout(f, 0) : requestAnimationFrame)(() => setTimeout(async () => { await Promise.race([carregaTarde3d(), new Promise(r => setTimeout(r, 15000))]); aliviaTex3d(); try { fn(); aqueceFormas3d(G.pvp ? G.pvp.ids : J.dlc === true ? [...J.eq, 'light'] : J.eq); ensaiaFase(); } finally { $('#carga').hidden = true; } }, 40)); } // vilões que ainda estiverem chegando seguram a tela de carga
 // O que a placa de vídeo já preparou fica guardado: antes ela jogava fora cada efeito que saía da tela e preparava de novo no meio da luta
 const PRONTOS = new WeakSet(); function guardaProntos() { const P = R.info.programs; for (let i = P.length - 1; i >= 0 && !PRONTOS.has(P[i]); i--) { PRONTOS.add(P[i]); P[i].usedTimes++; } }
 // Ensaio geral atrás da tela de carga: desenha uma vez soldados, poderes, avisos e o que estiver escondido, para nada disso travar a luta na estreia
@@ -278,7 +278,7 @@ function passo(dt) {
   for (const s of [...G.sold]) { if (cong && !s.amigo) continue; passoSoldado(s, s.amigo ? dt : dtE); if (!s.morto) visual(s, s.amigo ? dt : dtE); } passoClones(dt); separa(); passoProj(dt, dtE, dtV); passoZonas(dt); passoAvisos(dtE, dtV); if (G.portais.length) passoPortais(dt); if (G.ativo) Conv.passo(dt); FX.passo(dt); G.cena.passo(dt); if (G.passoX) G.passoX(dt); passoXp(dt); if (Math.random() < dt * 16) { const c = cam.position; FX.emite(FX.brilho, v3(c.x + rnd(-9, 9), rnd(.2, 5), c.z + rnd(-9, 9)), rnd(-.2, .2), rnd(-.05, .25), rnd(-.2, .2), C(G.cena.poeira), .05, 3.5, { a: .35, ar: .1 }); }
 }
 // ----- HUD -----
-let hs = {}; const emLuta = () => J.modo === 'luta' || J.modo === 'relogio' && !!G.pvp; // no PvP o relógio não para o jogo
+let hs = {}; const emLuta = () => J.modo === 'luta' || !!G.pvp && (J.modo === 'relogio' || J.modo === 'pausa' && !!G.pvp.rede); // no PvP o relógio não para o jogo
 function montaHud() { $('#vNome').textContent = G.vil.nome; $('#vTit').textContent = V[G.vil.id].titulo; $('#vNome').style.color = '#fff'; $('#equipe').classList.toggle('muitos', G.her.filter(h => !h.bot).length > 5); $('#equipe').innerHTML = G.her.filter(h => !h.bot).map((h, i) => `<div class="cd" data-i="${i}"><img src="${J['url_' + h.id]}" alt=""><div><b>${h.nome}<u>${i + 1}</u></b><div class="v"><i></i><span></span></div><div class="u"><i></i><span></span></div></div></div>`).join(''); hs = {}; }
 $('#equipe').onclick = e => { if (arrastou) { arrastou = 0; return; } const c = e.target.closest('[data-i]'); if (c && noJogo()) controla(G.her[+c.dataset.i]); };
 function montaHabs() { const u = G.ctrl; if (!u) return; const L = ['e', 'q', 'c'].filter(k => habDe(u, k) && habDe(u, k).usa); $('#habs').innerHTML = ['a', ...L, 'x'].map(k => `<div class="hab ${k}" data-k="${k}"><kbd>${k === 'a' ? 'Clique' : k.toUpperCase()}</kbd><span></span><div class="n"></div><div class="c"><i></i></div></div>`).join(''); J.chHab = u.id + u.el + !!u.forma; }
@@ -322,7 +322,7 @@ function numeros(dt) {
 // ----- laço -----
 let ult = 0, folga = 0, subidas = 0, subiu = 0; const TQ = []; const chQ = () => 'tfpiloto_nitidez' + QL, guardaQ = () => { try { localStorage.setItem(chQ(), J.q.toFixed(2)); } catch (e) { } }, leQ = () => { try { const n = +localStorage.getItem(chQ()); if (n >= QC.qmin && n <= 1) { J.q = n; if (n < .85) J.sm = 1; } } catch (e) { } }; leQ();
 function quadro(ts) {
-  requestAnimationFrame(quadro); contaFps(ts); Som.vigia(); if (J.travado) return; let dt = Math.min(J.modo === 'luta' ? .14 : .05, (ts - ult) / 1000 || .016); const bruto = ts - J.tsA; J.tsA = ts; ult = ts; if (J.modo === 'carga' || document.hidden) return; Falas.at && J.modo !== 'cine' && J.modo !== 'pausa' && J.modo !== 'relogio' ? Falas.passo(dt) : J.modo === 'luta' && Falas.passo(dt); render(dt);
+  requestAnimationFrame(quadro); contaFps(ts); Som.vigia(); if (J.travado) return; let dt = Math.min(emLuta() ? .14 : .05, (ts - ult) / 1000 || .016); const bruto = ts - J.tsA; J.tsA = ts; ult = ts; if (J.modo === 'carga' || document.hidden) return; Falas.at && J.modo !== 'cine' && J.modo !== 'pausa' && J.modo !== 'relogio' ? Falas.passo(dt) : J.modo === 'luta' && Falas.passo(dt); render(dt);
   if (J.modo === 'menu' && bruto < 250) { J.mT = (J.mT || 0) + bruto; if (J.mN = (J.mN || 0) + 1, J.mN >= 30) { if (J.mT / J.mN > 34 && (J.qM || 1) > .75) { J.qM = (J.qM || 1) - .15; tamanho(); } J.mT = J.mN = 0; } }
   if (J.modo === 'luta' && bruto < 400) { // nitidez automática pelo quadro típico: um engasgo isolado não conta
     TQ.push(bruto); if (TQ.length >= (J.qN >= 4 ? 40 : 24)) { TQ.sort((x, y) => x - y); const m = TQ[TQ.length >> 1] / 1000, m7 = TQ[TQ.length * .7 | 0] / 1000, m9 = TQ[TQ.length * .9 | 0] / 1000; TQ.length = 0; J.qN = (J.qN || 0) + 1; if (m > .027) J.sm = 1;

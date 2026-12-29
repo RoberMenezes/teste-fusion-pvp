@@ -2,7 +2,7 @@
 // ===== Gravador da luta: guarda os movimentos reais dos últimos segundos. Serve para o lance de quem derrotou você e para o melhor momento do MVP =====
 const Grava = {
   on: false, q: [], hz: 20, dura: 9.5, ac: 0, ev: null, base: null, mudo: false, tocando: false,
-  inicia() { this.q = []; this.ac = 0; this.on = true; this.mudo = this.tocando = false; this.hz = QL ? 20 : 12; this.ev = { e: [], l: [], s: [], n: [] }; this.base = new Set(cena.children); for (const u of G.us) if (u.rig) this.base.delete(u.rig.g); },
+  inicia() { this.q = []; this.ac = 0; this.on = true; this.mudo = this.tocando = false; this.hz = QL ? 20 : 12; this.ev = { e: [], l: [], s: [], n: [] }; this.base = new Set(cena.children); if (G.cena.carga) this.base.delete(G.cena.carga); for (const u of G.us) if (u.rig) this.base.delete(u.rig.g); },
   para() { this.on = false; this.mudo = this.tocando = false; },
   passo(dt) { if (!this.on) return; this.ac += dt; if (this.ac < 1 / this.hz) return; this.ac %= 1 / this.hz; this.q.push(this.foto()); while (this.q.length && this.q[0].t < G.t - this.dura) this.q.shift(); },
   // pontos móveis do boneco: ossos (giro e lugar) e peças (também tamanho e se aparece)
@@ -15,7 +15,7 @@ const Grava = {
   },
   solta(o) { const p = o.position, q = o.quaternion, s = o.scale, m = o.material, d = { o, p: [p.x, p.y, p.z, q.x, q.y, q.z, q.w, s.x, s.y, s.z], vis: o.visible, op: m && m.transparent && m.opacity !== undefined ? m.opacity : -1, u: m && m.uniforms && m.uniforms.t ? m.uniforms.t.value : null, k: null }; if (o.children.length) { d.k = []; for (const f of o.children) if (d.k.length < 16) d.k.push(this.solta(f)); } return d; },
   soltos() { const R = new Set(); for (const u of G.us) if (u.rig) R.add(u.rig.g); const L = []; for (const o of cena.children) if (!this.base.has(o) && !R.has(o) && L.length < 160) L.push(this.solta(o)); return L; },
-  foto() { const U = []; for (const u of G.us) if (u.rig && !u.morto) U.push({ u, p: this.pose(u.rig), x: u.pos.x, y: u.pos.y, z: u.pos.z, yaw: u.yaw, pit: u.pitch || 0, alt: u.alt, esc: u.rig.esc, vida: u.vida / u.max, caido: !!u.caido, h: u.tipo === 'heroi' ? this.dados(u) : null }); const e = this.ev; this.ev = { e: [], l: [], s: [], n: [] }; const P = G.pvp; return { t: G.t, u: U, s: this.soltos(), ev: e, P: { pct: [...P.pct], dono: P.dono, cap: P.cap, capL: P.capL, n: [...P.n], disp: P.disp, t: P.t, est: P.est, ultima: P.ultima, vit: P.vit, aberta: P.aberta } }; },
+  foto() { const U = []; for (const u of G.us) if (u.rig && !u.morto) U.push({ u, p: this.pose(u.rig), x: u.pos.x, y: u.pos.y, z: u.pos.z, yaw: u.yaw, pit: u.pitch || 0, alt: u.alt, esc: u.rig.esc, vida: u.vida / u.max, caido: !!u.caido, h: u.tipo === 'heroi' ? this.dados(u) : null }); const e = this.ev; this.ev = { e: [], l: [], s: [], n: [] }; const P = G.pvp; return { t: G.t, u: U, s: this.soltos(), ev: e, P: { pct: [...P.pct], dono: P.dono, cap: P.cap, capL: P.capL, n: [...P.n], disp: P.disp, t: P.t, est: P.est, ultima: P.ultima, vit: P.vit, aberta: P.aberta, e: P.e ? { ...P.e } : null } }; },
   dados(u) { const d = Object.assign({}, u); d.eu = u; d.cd = Object.assign({}, u.cd); d.st = Object.assign({}, u.st); if (u.tempF) d.tempF = { t: u.tempF.t }; if (u.hold) d.hold = { t: u.hold.t, k: u.hold.k, h: u.hold.h }; return d; }, // o que estava na tela dele: vida, recargas, munição
   clip(a, b) { return this.q.filter(f => f.t >= a && f.t <= b); }
 };
