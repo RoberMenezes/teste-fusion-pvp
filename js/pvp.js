@@ -9,7 +9,7 @@ const todosPv = () => [...G.eq[0], ...G.eq[1]], donoPv = de => de && (de.tipo ==
 // ----- equilíbrio: números só do PvP. A história continua com os dela -----
 { const f = bonusArv; bonusArv = id => G.pvp || J.pvpS ? null : f(id); } // árvore de habilidades não vale aqui
 const vidaPv = vidaArv; // a vida maior do PvP está dentro de vidaArv
-function pvpDano(alvo, v, de, o) { const h = donoPv(de), k = CX && CX.k, x = k === 'x' || de.forma || de.mira2 || de.voa; v *= x ? .5 : !k || k === 'a' ? .95 : .66; if (h && h !== G.ctrl && h.pc) v *= .6; return Math.min(v, alvo.max * (x ? .5 : .36)); }
+function pvpDano(alvo, v, de, o) { const h = donoPv(de), k = CX && CX.k, x = k === 'x' || de.forma || de.mira2 || de.voa; v *= x ? .5 : !k || k === 'a' ? .95 : .66; if (h && h !== G.ctrl && h.pc) v *= .6 + .35 * (G.pvp.forca || 0); /* na ranqueada, o computador fica mais forte com o rank */ return Math.min(v, alvo.max * (x ? .5 : .36)); }
 function pvpEfeito(u, s, t) { if (s === 'inv') return 0; if (s === 'stun' || s === 'root') { if (G.t < (u.resC || 0)) return 0; t = Math.min(t * .55, 1.1); u.resC = G.t + t + 2.5; return t; } return s === 'slow' ? t * .7 : t; }
 function pvpLento(u) { for (const e of inimigos(u)) { mod(e, 'lentoG', { spd: .55, atk: .65 }, 3.5); FX.anel(e.pos, '#2f6bff', 1.8, .5); FX.aura(centro(e), '#6fa0ff', .5, .6, .6, .8); } }
 function pvpCongela(u) { for (const e of inimigos(u)) if (distXZ(e.pos, u.pos) < 8) { poe(e, 'stun', 2); FX.esferaLuz(centro(e), '#5dff7e', 1.4, .5); } for (const b of G.proj) if (b.time === 'e' && b.pos.distanceTo(u.pos) < 10) { FX.faiscas(b.pos, '#5dff7e', 4, 2, .3, .12); b.fim = true; } }
