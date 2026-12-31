@@ -6,6 +6,8 @@ História, personagens e ideia do jogo: do autor da HQ Teste Fusion. Os cenário
 
 ## Modelos e movimentos
 
+No jogo, a forma e as pinturas de cada personagem vão juntas em `corpos/<nome>-alta.glb` e `corpos/<nome>-leve.glb`, sem alteração. A tabela usa os nomes dos arquivos originais.
+
 | O que é | Onde está | Autor | Link | Licença |
 |---|---|---|---|---|
 | Corpo, olhos e cabelo do Fern | `modelos3d/fern-alta.glb`, `modelos3d/fern-leve.glb` | Quaternius | https://quaternius.itch.io/universal-base-characters | CC0 1.0 |
@@ -87,4 +89,4 @@ Pasta `texturas/`. Reduzidas e juntadas (relevo e aspereza na mesma imagem) para
 - **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/): uso livre, crédito não obrigatório. Está aqui por gentileza.
 - **MIT:** manter o aviso de autoria.
 - **SIL Open Font License:** uso livre no jogo; não vender as letras sozinhas.
-- **Vozes gravadas:** nenhuma no jogo até agora. Se vierem do plano gratuito do ElevenLabs, acrescentar aqui e pôr "elevenlabs.io" no título.
+- **Vozes dos vilões** (Void, Zuckie, Neal, Arauto, Espectro, Imperador e Gelc): criadas com ElevenLabs (https://elevenlabs.io), plano gratuito, uso não comercial, com citação do ElevenLabs.

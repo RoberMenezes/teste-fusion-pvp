@@ -80,7 +80,7 @@ function abreG1(depoisDe) {
   L.push({ d: 4, fov: 50, ini() { G.sold.forEach(s => { s.oculto = 0; if (s.rig) s.rig.g.visible = true; }); Som.toca('gelo', 1.6); Som.toca('ultimate', .6); }, cam(t) { passoTropa(.016); if (Math.random() < .5) neve(v3(rnd(-8, 8), .3, rnd(62, 78)), 1, 4, 2); olha(v3(lerp(5, 2.5, t), lerp(1.2, 2.4, t), lerp(86, 84, t)), v3(0, 1.6, 72)); } });
   cine(L, () => { $('#preta').hidden = true; $('#preta').classList.remove('tx'); largaMundos(); GZ.r.value = 0; G.sold.forEach(s => { s.oculto = 0; if (s.rig) s.rig.g.visible = true; }); depoisDe(); });
 }
-function iniciaG1() { espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; montaG1(0); Som.musica(null); if (J.semCine) return comecaG1(0); abreG1(() => comecaG1(0)); }); }
+function iniciaG1() { Voz.traz('gelc'); espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; montaG1(0); Som.musica(null); if (J.semCine) return comecaG1(0); abreG1(() => comecaG1(0)); }); }
 function fimG1() { // a jaula quebra
   J.vitoria = true; const est = linhasD(); limpaLuta(); gravaG(1); const c = G.cena, lb = c.preso, sh = herG('shadow'), eq = G.her, L = []; G.ctrl = null; eq.forEach((h, k) => { const m = (eq.length - 1) / 2; h.pos.set((k - m) * 1.7, h.prancha ? .4 : 0, JAULA.z + 6 + Math.abs(k - m) * .5); h.yaw = h.yawV = Math.PI; });
   const q = sh || eq[0]; q.pos.set(0, 0, JAULA.z + 5); eq.filter(h => h !== q).forEach((h, k) => { h.pos.x = (k - 1) * 2.4 || .01; if (Math.abs(h.pos.x) < 1) h.pos.set(3.6, h.pos.y, JAULA.z + 7.4); }); const solta1 = () => { if (!c.jaula.visible) return; c.jaula.visible = false; const i = c.obst.indexOf(c.jaulaO); if (i >= 0) c.obst.splice(i, 1); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; estilhaca(v3(JAULA.x + Math.sin(a) * 2.2, 1 + i % 3, JAULA.z + Math.cos(a) * 2.2), 9, 1.8); } Som.toca('expl', 1.2); Som.toca('gelo', 2.4); treme(.6); };
@@ -130,7 +130,7 @@ function abreG2(depoisDe) { // o Gelc congela o mundo inteiro
   L.push({ d: 3.8, fov: 54, ini() { desce(); formaG(CENA_N, 'guard', CENA_N, 1.2, 3); g.pos.set(0, 0, -7); Som.toca('gelo', 2.4); Som.toca('ultimate'); for (let i = 0; i < 16; i++) espinhos(pick(G.sold).pos, 1, 3, 2, 1); }, cam(t) { passoTropa(.016); if (Math.random() < .4) neve(pick(G.sold).pos.clone().setY(.4), .8, 6, 3); olha(v3(lerp(-9, -5, t), lerp(7, 3.2, t), lerp(12, 9, t)), v3(0, 1.4, -8)); } });
   cine(L, () => { largaMundos(); GZ.r.value = 0; depoisDe(); });
 }
-function iniciaG2() { espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; montaG2(); Som.musica(null); if (J.semCine) return comecaG2(); abreG2(() => comecaG2()); }); }
+function iniciaG2() { Voz.traz('gelc'); espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; montaG2(); Som.musica(null); if (J.semCine) return comecaG2(); abreG2(() => comecaG2()); }); }
 const vitG = (D, fn) => { if (D.fimI) return; D.fimI = 1; const v = G.vil; J.vitoria = true; v.morto = false; v.vida = 1; v.st = {}; v.an = null; v.poseArma = null; v.dash = null; D.est = 'acabou'; G.passoX = null; G.linhasG = linhasD(); G.ativo = false; FX.explosao(centro(v), v.cor, 5); treme(.8); Som.toca('trovao'); Som.musica(null); setTimeout(() => { if (J.modo === 'luta' && G.dlc === D) fn(); }, J.auto ? 0 : 1400); };
 const venceG2 = () => vitG(G.dlc, fimG2);
 function fimG2() { // ele perde como humano e mostra o corpo de verdade
@@ -168,7 +168,7 @@ function abreG3(depoisDe) {
   L.push(fala(lb, 'lightblade', 'Cento e cinquenta bichinhos e um bichão. Fiquem perto de mim!'));
   cine(L, () => { S.forEach(s => { s.oculto = 0; }); ov.tira(); depoisDe(); });
 }
-function iniciaG3() { espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; montaG3(); Som.musica(null); if (J.semCine) return comecaG3(); abreG3(() => comecaG3()); }); }
+function iniciaG3() { Voz.traz('gelc'); espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; montaG3(); Som.musica(null); if (J.semCine) return comecaG3(); abreG3(() => comecaG3()); }); }
 // ----- final: a magia dos dois Blades congela o Gelc de novo e o mundo descongela -----
 function finalG() {
   limpaLuta(); const z = vezesG() + 1, nova = z === 1; gravaG(0, z); const g = G.gelc, lb = herG('lightblade'), c = G.cena, L = []; let sh = herG('shadow'); G.ctrl = null; G.vil = fantasma(); g.pos.set(0, 0, -8); g.yaw = g.yawV = 0; g.vel.set(0, 0, 0); g.imp.set(0, 0, 0); g.trono = 1; g.fixo = false; g.varre = 0; g.an = null;

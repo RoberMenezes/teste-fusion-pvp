@@ -186,27 +186,44 @@ const Som = {
 
 // ===== Voz do computador (ou gravação, quando existir em GRAVACOES) =====
 const Voz = {
+  // as falas dos vilões vêm em um arquivo por vilão, baixado na carga da fase; fica só o do vilão da vez na memória
+  // o Gelc homem e o tiranossauro usam o mesmo arquivo; do Calypso só entram as frases contra quem está na equipe
+  vil: null, eqV: '', dono: id => id === 'gelcrex' ? 'gelc' : id, traz(id) {
+    const e = id === 'calypso' ? [...J.eq, 'lila', 'max'] : []; if (typeof FALAS_VILAO === 'undefined' || !FALAS_VILAO[id] || (this.vil === id && this.eqV === e + '') || !Som.ctx) return; this.eqV = e + ''; if (this.vil) for (const k in this.bufs) if (k.startsWith(this.vil + '-')) delete this.bufs[k]; this.vil = id;
+    fetch('sons/falas-' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async a => {
+      for (const t in FALAS_VILAO[id]) { if (this.vil !== id) return; const [k, i, n] = FALAS_VILAO[id][t]; if (k.startsWith('contra-') && !e.includes(k.slice(7))) continue; const b = await new Promise((ok, no) => Som.ctx.decodeAudioData(a.slice(i, i + n), ok, no)); if (this.vil === id) this.bufs[id + '-' + k] = this.apara(b); }
+    }).catch(() => { if (this.vil === id) this.vil = null; });
+  },
+  apara(b) { // tira o silêncio das pontas, deixa um canal e iguala o volume
+    const d = b.getChannelData(0), n = b.sampleRate * .01 | 0, L = []; let m = 0; for (let i = 0; i + n <= d.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) { s += d[j] * d[j]; m = Math.max(m, Math.abs(d[j])); } L.push(Math.sqrt(s / n)); }
+    const c = m * .02; let i = L.findIndex(x => x > c), f = L.length - 1; while (f > i && L[f] <= c) f--; i = Math.max(0, i - 3) * n; f = Math.min(d.length, (f + 12) * n);
+    const o = Som.ctx.createBuffer(1, f - i, b.sampleRate), q = o.getChannelData(0), z = b.sampleRate * .02 | 0; q.set(d.subarray(i, f)); for (let j = 0; j < z; j++) q[q.length - 1 - j] *= j / z;
+    L.sort((x, y) => y - x); const r = L[L.length * .3 | 0] || .1; return { b: o, g: Math.min(.2 / Math.max(r, .01), .95 / Math.max(m, .05), 4) };
+  },
+  dura(id, texto) { id = this.dono(id); const v = typeof FALAS_VILAO !== 'undefined' && FALAS_VILAO[id] && FALAS_VILAO[id][texto], o = v && this.bufs[id + '-' + v[0]]; return o && Som.voz && !Som.mudo ? o.b.duration : 0; },
   bufs: {}, at: null,
   carrega() { for (const k in GRAVACOES) Som.leArq(GRAVACOES[k]).then(b => { // iguala o volume das gravações: mede só os trechos com voz
     const d = b.getChannelData(0), n = b.sampleRate * .05 | 0, L = []; let m = 0; for (let i = 0; i + n < d.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) { s += d[j] * d[j]; m = Math.max(m, Math.abs(d[j])); } L.push(Math.sqrt(s / n)); }
     L.sort((x, y) => y - x); const r = L[L.length * .3 | 0] || .1; this.bufs[k] = { b, g: Math.min(.2 / Math.max(r, .01), .95 / Math.max(m, .05), 4) }; }).catch(() => { }); },
-  grava(k) { const o = this.bufs[k]; if (!o || !Som.ctx || !Som.voz || Som.mudo) return false; this.cala(); const c = Som.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.b; g.gain.value = o.g * 1.6; s.connect(g); g.connect(Som.out); s.start(); this.at = s; return true; },
+  grava(k) { const o = this.bufs[k]; if (!o || !Som.ctx || !Som.voz || Som.mudo || J.modo === 'carga') return false; // na carga as cenas são ensaiadas em silêncio
+    this.cala(); const c = Som.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.b; g.gain.value = o.g * 1.6; s.connect(g); g.connect(Som.out); s.start(); this.at = s; return true; },
   cala() { if (this.at) { try { this.at.stop(); } catch (e) { } this.at = null; } if (window.speechSynthesis) speechSynthesis.cancel(); },
   lista: [], pronta() { try { const v = speechSynthesis.getVoices(); this.lista = v.filter(x => /^pt[-_]BR/i.test(x.lang)); if (!this.lista.length) this.lista = v.filter(x => /^pt/i.test(x.lang)); } catch (e) { } },
-  escolhe(mulher, tom) { // muitos celulares só têm voz feminina em português: sem voz de homem, a mesma voz sai bem mais grave
+  escolhe(mulher, tom) { // personagem homem nunca fala com voz de mulher: sem voz masculina no aparelho, fica só a legenda
     const f = this.lista.filter(v => /maria|francisca|luciana|female|feminin|thalita|let[ií]cia|raquel|joana|fernanda|google|flo\b|sandy|shelley|grandma|av[óo]\b/i.test(v.name)), h = this.lista.filter(v => !f.includes(v) && /daniel|ant[oô]nio|felipe|male|masculin|j[uú]lio|duarte|eddy|reed|rocko|grandpa|av[ôo]\b/i.test(v.name));
+    const nat = v => /natural|neural|online/i.test(v.name); for (const L of [f, h]) L.sort((a, b) => nat(b) - nat(a)); // as vozes naturais do Edge vêm primeiro
     if (mulher) return [f[0] || this.lista.find(v => !h.includes(v)) || this.lista[0], f.length || h.length < this.lista.length || !h.length ? tom : Math.min(2, tom * 1.45)];
-    return h.length ? [h[0], tom] : [this.lista[0], clamp(tom * .55, .1, .75)];
+    return h.length ? [h[0], Math.max(.6, tom)] : null; // tom grave demais deixa a voz robotizada
   },
   fala(id, texto, chave) {
     if (!Som.voz || Som.mudo) return;
-    if (this.grava(id + '-' + (chave || 'ultimate'))) return; // sem gravação, usa a voz do computador
+    if (this.grava(this.dono(id) + (id === 'gelcrex' ? '-rex-' : '-') + (chave || 'ultimate'))) return; // sem gravação, usa a voz do computador
     if (!window.speechSynthesis) return;
     if (!this.lista.length) this.pronta();
     let t = texto; for (const k in PRONUNCIA) t = t.split(k).join(PRONUNCIA[k]);
     try {
-      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), p = VOZES[id] || [1, 1.05, 0]; u.lang = 'pt-BR'; u.pitch = p[0]; u.rate = p[1]; u.volume = 1;
-const [voz, tom] = this.escolhe(p[2], p[0]); if (voz) u.voice = voz; u.pitch = tom;
+      speechSynthesis.cancel(); if (!this.lista.length && !(VOZES[id] || [])[2]) return; const u = new SpeechSynthesisUtterance(t), p = VOZES[id] || [1, 1.05, 0]; u.lang = 'pt-BR'; u.pitch = p[0]; u.rate = p[1]; u.volume = 1;
+const e = this.escolhe(p[2], p[0]); if (!e) return; const [voz, tom] = e; if (voz) u.voice = voz; u.pitch = tom;
       speechSynthesis.speak(u);
     } catch (e) { }
   }

@@ -96,7 +96,7 @@ const perto1 = (u, dx, dz, h = 0) => k => { const f = frente(u), s = v3(f.z, 0, 
 const falaU = (u, t, dx = .7, dz = 1.7, o) => falaMao(u, u.id, t, perto1(u, dx, dz), () => cab(u).add(v3(0, -.08, 0)), Object.assign({ fov: 36, ini() { u.poseArma = 'fala'; if (o && o.antes) o.antes(); }, sai() { if (u.poseArma === 'fala') u.poseArma = null; } }, o));
 function atorM(id, pos, yaw, rig) { const u = novoU({ id, tipo: 'ator2', time: 'n', pos: pos.clone(), yaw, yawV: yaw, fixo: true }); poeRig(u, rig); visual(u, .05); return u; }
 const some1 = u => { G.us = G.us.filter(x => x !== u); if (u.rig) { G.cenaR.remove(u.rig.g); solta(u.rig); } };
-const iniM = (monta, abre, comeca) => espera(() => { $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; monta(); Som.musica(null); if (J.semCine) return comeca(); abre(comeca); });
+const iniM = (monta, abre, comeca) => espera(() => { Voz.traz('calypso'); $('#menu').hidden = $('#selecao').hidden = true; Falas.limpa(true); Conv.usadas.clear(); Conv.t = 14; monta(); Som.musica(null); if (J.semCine) return comeca(); abre(comeca); });
 function iniciaM1() { iniM(montaM1, abreM1, () => comecaOnda()); } function iniciaM2() { iniM(montaM2, abreM2, () => comecaM2()); } function iniciaM3() { iniM(montaM3, abreM3, () => comecaM3()); }
 // ----- abertura: as criaturas saem dos bueiros -----
 function abreM1(fim) {

@@ -16,3 +16,7 @@ Baixados em 24/12/2026 dos pacotes "37 hits/punches", "Swishes Sound Pack", "Fan
 # Origem dos sons do jogo (r-*.wav)
 
 Sons montados em camadas a partir de gravações CC0 1.0 baixadas do OpenGameArt em 26/12/2026. Lista de pacotes, autores e links em `CREDITOS.md`. O autor do jogo ouviu e escolheu cada um. Receitas em `referencia-fern/ferramentas/sons/` (`mistura.py`, `opcoes.py`, `final.py`).
+
+# Falas dos vilões (falas-*.mp3)
+
+Vozes do Void, do Zuckie, do Neal, do Arauto, do Espectro, do Imperador, do Gelc e do Calypso criadas em 31/12/2026 com ElevenLabs (elevenlabs.io), plano gratuito: uso não comercial, com citação do ElevenLabs.
