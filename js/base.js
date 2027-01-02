@@ -191,7 +191,7 @@ const Voz = {
   vil: null, eqV: '', dono: id => id === 'gelcrex' ? 'gelc' : id, traz(id) {
     const e = id === 'calypso' ? [...J.eq, 'lila', 'max'] : []; if (typeof FALAS_VILAO === 'undefined' || !FALAS_VILAO[id] || (this.vil === id && this.eqV === e + '') || !Som.ctx) return; this.eqV = e + ''; if (this.vil) for (const k in this.bufs) if (k.startsWith(this.vil + '-')) delete this.bufs[k]; this.vil = id;
     fetch('sons/falas-' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async a => {
-      for (const t in FALAS_VILAO[id]) { if (this.vil !== id) return; const [k, i, n] = FALAS_VILAO[id][t]; if (k.startsWith('contra-') && !e.includes(k.slice(7))) continue; const b = await new Promise((ok, no) => Som.ctx.decodeAudioData(a.slice(i, i + n), ok, no)); if (this.vil === id) this.bufs[id + '-' + k] = this.apara(b); }
+      for (const t in FALAS_VILAO[id]) { if (this.vil !== id) return; const [k, i, n] = FALAS_VILAO[id][t]; if (k.startsWith('contra-') && !e.includes(k.slice(7))) continue; const b = await new Promise((ok, no) => Som.ctx.decodeAudioData(a.slice(i, i + n), ok, no)); if (this.vil === id) Boca.curva(this.bufs[id + '-' + k] = this.apara(b)); }
     }).catch(() => { if (this.vil === id) this.vil = null; });
   },
   apara(b) { // tira o silêncio das pontas, deixa um canal e iguala o volume
@@ -206,7 +206,7 @@ const Voz = {
     const d = b.getChannelData(0), n = b.sampleRate * .05 | 0, L = []; let m = 0; for (let i = 0; i + n < d.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) { s += d[j] * d[j]; m = Math.max(m, Math.abs(d[j])); } L.push(Math.sqrt(s / n)); }
     L.sort((x, y) => y - x); const r = L[L.length * .3 | 0] || .1; this.bufs[k] = { b, g: Math.min(.2 / Math.max(r, .01), .95 / Math.max(m, .05), 4) }; }).catch(() => { }); },
   grava(k) { const o = this.bufs[k]; if (!o || !Som.ctx || !Som.voz || Som.mudo || J.modo === 'carga') return false; // na carga as cenas são ensaiadas em silêncio
-    this.cala(); const c = Som.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.b; g.gain.value = o.g * 1.6; s.connect(g); g.connect(Som.out); s.start(); this.at = s; return true; },
+    this.cala(); const c = Som.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.b; g.gain.value = o.g * 1.6; s.connect(g); g.connect(Som.out); s.start(); s.o = o; s.t0 = c.currentTime; this.at = s; return true; },
   cala() { if (this.at) { try { this.at.stop(); } catch (e) { } this.at = null; } if (window.speechSynthesis) speechSynthesis.cancel(); },
   lista: [], pronta() { try { const v = speechSynthesis.getVoices(); this.lista = v.filter(x => /^pt[-_]BR/i.test(x.lang)); if (!this.lista.length) this.lista = v.filter(x => /^pt/i.test(x.lang)); } catch (e) { } },
   escolhe(mulher, tom) { // personagem homem nunca fala com voz de mulher: sem voz masculina no aparelho, fica só a legenda
